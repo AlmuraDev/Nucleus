@@ -31,6 +31,10 @@ public class CommandListener implements ListenerBase.Conditional {
 
     @Listener
     public void onCommandPreProcess(final ExecuteCommandEvent.Pre event, @Getter("command") final String command) {
+        // Function files are parsed while datapacks load, before the server exists.
+        if (!Sponge.isServerAvailable()) {
+            return;
+        }
         final Cause cause = event.cause();
         if (cause.root() == Sponge.systemSubject() || cause.root() == Sponge.server()) {
             if (command.equalsIgnoreCase("list")) {
