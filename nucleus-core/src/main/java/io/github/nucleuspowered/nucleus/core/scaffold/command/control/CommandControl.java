@@ -447,7 +447,9 @@ public final class CommandControl {
         this.getExtendedDescription(context.cause()).ifPresent(parts::add);
         final Component subcommands = this.getSubcommandTexts();
         if (!net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(subcommands).isBlank()) {
-            parts.add(subcommands);
+            // Labelled, or the list reads as stray words (e.g. "other" under /spawn)
+            parts.add(Component.text().append(this.serviceCollection.messageProvider().getMessageFor(context.audience(),
+                    "command.usage.subcommand")).append(Component.space()).append(subcommands).build());
         }
         return Component.join(net.kyori.adventure.text.JoinConfiguration.newlines(), parts);
     }
