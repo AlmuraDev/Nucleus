@@ -23,6 +23,9 @@ public class ReloadCommand implements ICommandExecutor {
     @Override
     public ICommandResult execute(final ICommandContext context) throws CommandException {
         try {
+            // Re-read the config files first: this only refreshed what was already loaded, so config changes were
+            // ignored until a restart
+            context.getServiceCollection().configProvider().reload();
             context.getServiceCollection().reloadableService().fireReloadables(context.getServiceCollection());
             context.sendMessage("command.reload.one");
             context.sendMessage("command.reload.two");
