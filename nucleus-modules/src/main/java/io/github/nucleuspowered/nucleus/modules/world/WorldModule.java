@@ -31,6 +31,7 @@ import io.github.nucleuspowered.nucleus.modules.world.commands.properties.SetHar
 import io.github.nucleuspowered.nucleus.modules.world.commands.properties.SetLoadOnStartup;
 import io.github.nucleuspowered.nucleus.modules.world.commands.properties.SetPvpEnabled;
 import io.github.nucleuspowered.nucleus.modules.world.config.WorldConfig;
+import io.github.nucleuspowered.nucleus.core.scaffold.command.parameter.WorldKeys;
 import io.github.nucleuspowered.nucleus.modules.world.listeners.EnforceGamemodeListener;
 import io.github.nucleuspowered.nucleus.modules.world.listeners.LoginWorldLoadListener;
 import io.github.nucleuspowered.nucleus.modules.world.listeners.WorldListener;
@@ -45,6 +46,8 @@ public class WorldModule implements IModule.Configurable<WorldConfig> {
 
     @Override
     public void init(final INucleusServiceCollection serviceCollection) {
+        // World arguments accept the configured aliases; read on each use, so /nucleus reload applies them
+        WorldKeys.setAliasSource(() -> serviceCollection.configProvider().getModuleConfig(WorldConfig.class).getWorldAliases());
     }
 
     @Override

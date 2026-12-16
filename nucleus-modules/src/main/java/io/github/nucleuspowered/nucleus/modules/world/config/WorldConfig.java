@@ -8,6 +8,9 @@ import io.github.nucleuspowered.nucleus.core.services.interfaces.annotation.conf
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 @ConfigSerializable
@@ -24,6 +27,14 @@ public class WorldConfig {
     @Setting(value = "enforce-gamemode-on-world-change")
     @LocalisedComment("config.worlds.gamemode")
     private boolean enforceGamemodeOnWorldChange = false;
+
+    @Setting(value = "world-aliases")
+    @LocalisedComment("config.worlds.aliases")
+    private Map<String, String> worldAliases = new HashMap<>();
+
+    public Map<String, String> getWorldAliases() {
+        return this.worldAliases == null ? Collections.emptyMap() : Collections.unmodifiableMap(this.worldAliases);
+    }
 
     public boolean isEnforceGamemodeOnWorldChange() {
         return this.enforceGamemodeOnWorldChange;
