@@ -60,8 +60,17 @@ public class BackListeners implements IReloadableService.Reloadable, ListenerBas
 
     @Listener(order = Order.LAST)
     public void onWorldTransfer(final ChangeEntityWorldEvent.Reposition event, @Getter("entity") final ServerPlayer pl) {
-        if (this.backConfig.isOnPortal() && this.getLogBack(pl) && this.permissionService.hasPermission(pl, BackPermissions.BACK_ONPORTAL)) {
-            this.handler.setLastLocation(pl.uniqueId(), ServerLocation.of(event.originalWorld(), event.destinationPosition()), pl.rotation());
+        // Every change of world arrives here, not as a plain MoveEntityEvent (onTeleportPlayer excludes it), so
+        // /world tp, /home or /warp into another world went unrecorded. A portal follows the portal setting, anything
+        // else (a command or plugin teleport) the teleport one. Save where the player was: the old world and its
+        // position, not the destination's.
+        final boolean portal = event.context().get(EventContextKeys.MOVEMENT_TYPE)
+                .filter(type -> type == MovementTypes.PORTAL.get() || type == MovementTypes.END_GATEWAY.get())
+                .isPresent();
+        final boolean enabled = portal ? this.backConfig.isOnPortal() : this.backConfig.isOnTeleport();
+        final String permission = portal ? BackPermissions.BACK_ONPORTAL : BackPermissions.BACK_ONTELEPORT;
+        if (enabled && this.getLogBack(pl) && this.permissionService.hasPermission(pl, permission)) {
+            this.handler.setLastLocation(pl.uniqueId(), ServerLocation.of(event.originalWorld(), event.originalPosition()), pl.rotation());
         }
     }
 
